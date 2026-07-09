@@ -53,11 +53,6 @@ variable "target_group_arn" {
   type        = string
 }
 
-variable "http_listener_arn" {
-  description = "ARN of the HTTP listener (used for dependency ordering)"
-  type        = string
-}
-
 variable "enable_container_insights" {
   description = "Enable CloudWatch Container Insights for the ECS cluster"
   type        = bool

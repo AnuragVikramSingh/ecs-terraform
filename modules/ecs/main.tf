@@ -250,8 +250,4 @@ resource "aws_ecs_service" "main" {
   tags = {
     Name = "${var.project_name}-${var.environment}-service"
   }
-
-  # The dependency on the ALB listener is satisfied implicitly because
-  # var.http_listener_arn is passed from the alb module output, ensuring
-  # Terraform creates the listener before this service.
 }

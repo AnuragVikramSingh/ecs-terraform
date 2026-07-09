@@ -47,3 +47,23 @@ output "ecs_security_group_id" {
   description = "ID of the ECS tasks security group"
   value       = module.security.ecs_security_group_id
 }
+
+output "secret_arn" {
+  description = "ARN of the Secrets Manager secret for the ECS service"
+  value       = module.ecs.secret_arn
+}
+
+output "cpu_high_alarm_arn" {
+  description = "ARN of the CPU high utilization CloudWatch alarm"
+  value       = module.monitoring.cpu_high_alarm_arn
+}
+
+output "memory_high_alarm_arn" {
+  description = "ARN of the memory high utilization CloudWatch alarm"
+  value       = module.monitoring.memory_high_alarm_arn
+}
+
+output "unhealthy_hosts_alarm_arn" {
+  description = "ARN of the unhealthy hosts CloudWatch alarm"
+  value       = module.monitoring.unhealthy_hosts_alarm_arn
+}

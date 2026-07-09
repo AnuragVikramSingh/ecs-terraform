@@ -1,3 +1,10 @@
+# This module intentionally groups CloudWatch alarms and App Auto Scaling
+# resources together because they share the same inputs (cluster_name,
+# service_name) and operate on the same ECS service. While alarms serve
+# observability and scaling serves capacity management, co-locating them
+# simplifies wiring and avoids duplicating the service identifier variables
+# across multiple modules.
+
 # CloudWatch Alarm - High CPU Utilization
 resource "aws_cloudwatch_metric_alarm" "cpu_high" {
   alarm_name          = "${var.project_name}-${var.environment}-cpu-high"

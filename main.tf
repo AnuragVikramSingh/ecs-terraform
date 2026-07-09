@@ -93,10 +93,14 @@ module "ecs" {
   private_subnet_ids        = module.networking.private_subnet_ids
   ecs_security_group_id     = module.security.ecs_security_group_id
   target_group_arn          = module.alb.target_group_arn
-  http_listener_arn         = module.alb.http_listener_arn
   enable_container_insights = var.enable_container_insights
   log_retention_days        = var.log_retention_days
   secrets                   = var.secrets
+
+  # Ensure the ALB listener is created before the ECS service registers
+  # with the target group. Without this, the service may start before
+  # the listener is ready to route traffic.
+  depends_on = [module.alb]
 }
 
 # --- Monitoring Module ---
