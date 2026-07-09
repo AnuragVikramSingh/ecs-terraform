@@ -1,0 +1,30 @@
+{
+  "project_type": "Terraform IaC for AWS ECS API container deployment",
+  "language": "HCL (Terraform)",
+  "build_system": "Terraform CLI (terraform init, plan, validate)",
+  "test_framework": "terraform validate + tflint (if available)",
+  "build_command": "cd /projects/sandbox/ecs-terraform && terraform init -backend=false && terraform validate",
+  "test_command": "cd /projects/sandbox/ecs-terraform && terraform validate",
+  "verification_instructions": "1. Run terraform fmt -check to verify formatting. 2. Run terraform init -backend=false. 3. Run terraform validate to confirm syntactic and semantic correctness.",
+  "snapshot_or_generated_files": null,
+  "setup_instructions": "Terraform CLI should be available on PATH. Run terraform init -backend=false for local validation without remote state.",
+  "environment_constraints": "Open internet access available. No AWS credentials available - validation only (no plan/apply). Use terraform validate for correctness checks.",
+  "contribution_requirements": "Greenfield project - no existing contribution guidelines.",
+  "key_patterns": "Standard Terraform module layout: main.tf, variables.tf, outputs.tf, plus separate files per resource group (vpc.tf, ecs.tf, iam.tf, etc.). Use variable-driven configuration for environment flexibility.",
+  "relevant_files": [
+    "main.tf",
+    "variables.tf",
+    "outputs.tf",
+    "vpc.tf",
+    "security_groups.tf",
+    "ecs.tf",
+    "iam.tf",
+    "alb.tf",
+    "autoscaling.tf",
+    "cloudwatch.tf",
+    "secrets.tf",
+    "terraform.tfvars.example",
+    "README.md"
+  ],
+  "directory_structure": "Flat Terraform module layout at project root with separate .tf files for each logical resource group."
+}

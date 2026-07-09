@@ -1,0 +1,7 @@
+{
+  "task_id": "task-ecs-terraform-deploy",
+  "task_description": "Create a complete, production-grade Terraform configuration for deploying a secure and configurable API container on AWS ECS with Fargate. Includes VPC, ALB, ECS cluster/service, IAM, security groups, secrets management, auto-scaling, and monitoring.",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001"],
+  "blocked_reason": null
+}

@@ -1,0 +1,40 @@
+# Project Configuration
+project_name = "my-api"
+environment  = "dev"
+aws_region   = "us-east-1"
+
+# VPC Configuration
+vpc_cidr             = "10.0.0.0/16"
+public_subnet_cidrs  = ["10.0.1.0/24", "10.0.2.0/24"]
+private_subnet_cidrs = ["10.0.10.0/24", "10.0.11.0/24"]
+availability_zones   = ["us-east-1a", "us-east-1b"]
+
+# Container Configuration
+container_image  = "123456789012.dkr.ecr.us-east-1.amazonaws.com/my-api:latest"
+container_port   = 8080
+container_cpu    = 256
+container_memory = 512
+
+# Service Configuration
+desired_count = 2
+min_capacity  = 1
+max_capacity  = 10
+
+# Health Check
+health_check_path = "/health"
+
+# Monitoring
+enable_container_insights = true
+log_retention_days        = 30
+
+# Secrets (map of environment variable names to Secrets Manager ARNs)
+secrets = {
+  # "DATABASE_URL" = "arn:aws:secretsmanager:us-east-1:123456789012:secret:my-api/dev/db-url-AbCdEf"
+  # "API_KEY"      = "arn:aws:secretsmanager:us-east-1:123456789012:secret:my-api/dev/api-key-GhIjKl"
+}
+
+# Additional Tags
+tags = {
+  Team  = "platform"
+  Owner = "devops"
+}

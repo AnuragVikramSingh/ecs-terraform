@@ -1,0 +1,41 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Create the complete Terraform configuration for deploying a secure, configurable API container on AWS ECS with Fargate. This includes VPC with private/public subnets, ECS cluster and service, ALB for traffic routing, IAM roles with least-privilege policies, security groups, secrets management via AWS Secrets Manager, CloudWatch logging, auto-scaling, and all necessary variables/outputs.",
+  "status": "in_progress",
+  "steps": [
+    "Create main.tf with terraform block (required_providers for aws >= 5.0, required_version >= 1.5), provider configuration with region variable, and default tags.",
+    "Create variables.tf with comprehensive input variables: project_name, environment (dev/staging/prod), aws_region, vpc_cidr, private_subnet_cidrs, public_subnet_cidrs, availability_zones, container_image, container_port, container_cpu, container_memory, desired_count, min_capacity, max_capacity, health_check_path, enable_container_insights, log_retention_days, secrets (map for secret ARNs), tags.",
+    "Create vpc.tf with: VPC (DNS support/hostnames enabled), 2+ public subnets, 2+ private subnets, internet gateway, NAT gateway(s) for private subnet egress, route tables and associations. Use flow logs to CloudWatch.",
+    "Create security_groups.tf with: ALB security group (ingress 80/443 from 0.0.0.0/0, egress to ECS tasks), ECS tasks security group (ingress from ALB SG only on container port, egress for internet via NAT). No overly permissive rules.",
+    "Create iam.tf with: ECS task execution role (allows ECR pull, CloudWatch logs, Secrets Manager read), ECS task role (minimal - for application-level AWS API calls), trust policies scoped to ecs-tasks.amazonaws.com.",
+    "Create alb.tf with: Application Load Balancer in public subnets, target group (IP type for Fargate awsvpc), HTTP listener (with redirect to HTTPS comment), HTTPS listener placeholder, health check configuration.",
+    "Create ecs.tf with: ECS cluster (Container Insights enabled), CloudWatch log group, ECS task definition (Fargate, container definition with environment variables, secrets from Secrets Manager, log configuration, resource limits), ECS service (Fargate launch type, private subnets, security group, ALB target group attachment, deployment circuit breaker).",
+    "Create autoscaling.tf with: App Auto Scaling target for ECS service, CPU-based scaling policy, memory-based scaling policy, configurable min/max capacity.",
+    "Create secrets.tf with: AWS Secrets Manager secret resource for API secrets, with lifecycle prevent_destroy. Include data source for referencing existing secrets.",
+    "Create cloudwatch.tf with: CloudWatch log group for ECS tasks with configurable retention, optional CloudWatch alarms for high CPU/memory and unhealthy host count on ALB.",
+    "Create outputs.tf with: ALB DNS name, ALB ARN, ECS cluster name, ECS service name, VPC ID, private subnet IDs, public subnet IDs, task definition ARN, security group IDs.",
+    "Create terraform.tfvars.example with sample values for all required variables demonstrating a typical deployment.",
+    "Create README.md documenting: architecture overview, prerequisites, usage instructions (init/plan/apply), input variables table, outputs table, security features, and customization guidance."
+  ],
+  "acceptance_criteria": [
+    "terraform init -backend=false succeeds without errors",
+    "terraform validate succeeds without errors",
+    "terraform fmt -check shows no formatting issues",
+    "All .tf files follow standard Terraform naming and style conventions",
+    "Security groups follow least-privilege principle (no 0.0.0.0/0 egress on ECS tasks unless for NAT, no wide-open ingress)",
+    "IAM roles use least-privilege with scoped policies",
+    "ECS tasks run in private subnets only",
+    "Secrets are managed via AWS Secrets Manager (not plaintext in task definition)",
+    "Auto-scaling is configured for the ECS service",
+    "All significant resources are configurable via variables",
+    "README.md provides clear usage documentation"
+  ],
+  "verification": [
+    "cd /projects/sandbox/ecs-terraform && terraform fmt -check -recursive",
+    "cd /projects/sandbox/ecs-terraform && terraform init -backend=false",
+    "cd /projects/sandbox/ecs-terraform && terraform validate"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
