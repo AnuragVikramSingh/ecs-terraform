@@ -116,7 +116,12 @@ variable "tags" {
 variable "alarm_sns_topic_arn" {
   description = "Optional SNS topic ARN for CloudWatch alarm notifications. When set, alarms will send notifications to this topic."
   type        = string
-  default     = ""
+  default     = null
+
+  validation {
+    condition     = var.alarm_sns_topic_arn == null || can(regex("^arn:aws[a-zA-Z-]*:sns:[a-z0-9-]+:\\d{12}:.+$", var.alarm_sns_topic_arn))
+    error_message = "alarm_sns_topic_arn must be a valid SNS topic ARN (e.g., arn:aws:sns:us-east-1:123456789012:my-topic) or null."
+  }
 }
 
 variable "enable_deletion_protection" {

@@ -35,12 +35,20 @@ resource "aws_ecs_task_definition" "main" {
         }
       ]
 
-      secrets = [
-        for name, arn in var.secrets : {
-          name      = name
-          valueFrom = arn
-        }
-      ]
+      secrets = concat(
+        [
+          {
+            name      = "API_SECRETS"
+            valueFrom = aws_secretsmanager_secret.api_secrets.arn
+          }
+        ],
+        [
+          for name, arn in var.secrets : {
+            name      = name
+            valueFrom = arn
+          }
+        ]
+      )
 
       logConfiguration = {
         logDriver = "awslogs"
