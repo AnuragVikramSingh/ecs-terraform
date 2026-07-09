@@ -2,7 +2,7 @@
   "id": "FEAT-001",
   "type": "refactor",
   "description": "Refactor flat Terraform configuration into a modular structure with 5 child modules (networking, security, alb, ecs, monitoring) and a root module that composes them. The code must remain functionally equivalent. After refactoring, delete the old flat .tf files from root (vpc.tf, security_groups.tf, alb.tf, iam.tf, ecs.tf, autoscaling.tf, secrets.tf, cloudwatch.tf). Keep main.tf (provider), variables.tf (root inputs), outputs.tf (root outputs), terraform.tfvars.example, and README.md at root but update them to reference module outputs.",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "Create modules/networking/ directory with main.tf, variables.tf, outputs.tf. Move resources from vpc.tf: aws_vpc, aws_subnet (public and private), aws_internet_gateway, aws_eip, aws_nat_gateway, aws_route_table (public and private), aws_route_table_association (public and private), aws_flow_log, aws_cloudwatch_log_group.flow_log, aws_iam_role.flow_log, aws_iam_role_policy.flow_log. Input variables: project_name, environment, vpc_cidr, public_subnet_cidrs, private_subnet_cidrs, availability_zones, log_retention_days. Outputs: vpc_id, public_subnet_ids, private_subnet_ids.",
     "Create modules/security/ directory with main.tf, variables.tf, outputs.tf. Move resources from security_groups.tf: aws_security_group.alb, aws_security_group.ecs_tasks, and all aws_security_group_rule resources. Input variables: project_name, environment, vpc_id, container_port. Outputs: alb_security_group_id, ecs_security_group_id.",
@@ -37,5 +37,5 @@
     "Verify old files removed: test ! -f vpc.tf && test ! -f security_groups.tf && test ! -f alb.tf && test ! -f iam.tf && test ! -f ecs.tf && test ! -f autoscaling.tf && test ! -f secrets.tf && test ! -f cloudwatch.tf"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "Moved CloudWatch ECS log group into the ECS module (not monitoring) to avoid circular dependency. Removed depends_on for http_listener in ECS service since the implicit dependency via variable passing from module.alb ensures correct ordering. All validation passed on first attempt."
 }
