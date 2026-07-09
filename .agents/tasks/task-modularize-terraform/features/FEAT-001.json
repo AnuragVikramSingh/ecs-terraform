@@ -1,0 +1,41 @@
+{
+  "id": "FEAT-001",
+  "type": "refactor",
+  "description": "Refactor flat Terraform configuration into a modular structure with 5 child modules (networking, security, alb, ecs, monitoring) and a root module that composes them. The code must remain functionally equivalent. After refactoring, delete the old flat .tf files from root (vpc.tf, security_groups.tf, alb.tf, iam.tf, ecs.tf, autoscaling.tf, secrets.tf, cloudwatch.tf). Keep main.tf (provider), variables.tf (root inputs), outputs.tf (root outputs), terraform.tfvars.example, and README.md at root but update them to reference module outputs.",
+  "status": "in_progress",
+  "steps": [
+    "Create modules/networking/ directory with main.tf, variables.tf, outputs.tf. Move resources from vpc.tf: aws_vpc, aws_subnet (public and private), aws_internet_gateway, aws_eip, aws_nat_gateway, aws_route_table (public and private), aws_route_table_association (public and private), aws_flow_log, aws_cloudwatch_log_group.flow_log, aws_iam_role.flow_log, aws_iam_role_policy.flow_log. Input variables: project_name, environment, vpc_cidr, public_subnet_cidrs, private_subnet_cidrs, availability_zones, log_retention_days. Outputs: vpc_id, public_subnet_ids, private_subnet_ids.",
+    "Create modules/security/ directory with main.tf, variables.tf, outputs.tf. Move resources from security_groups.tf: aws_security_group.alb, aws_security_group.ecs_tasks, and all aws_security_group_rule resources. Input variables: project_name, environment, vpc_id, container_port. Outputs: alb_security_group_id, ecs_security_group_id.",
+    "Create modules/alb/ directory with main.tf, variables.tf, outputs.tf. Move resources from alb.tf: aws_lb.main, aws_lb_target_group.main, aws_lb_listener.http. Input variables: project_name, environment, vpc_id, public_subnet_ids, alb_security_group_id, container_port, health_check_path, enable_deletion_protection. Outputs: alb_dns_name, alb_arn, alb_arn_suffix, target_group_arn, target_group_arn_suffix, http_listener_arn.",
+    "Create modules/ecs/ directory with main.tf, variables.tf, outputs.tf. Move resources from ecs.tf (cluster, task definition, service), iam.tf (all IAM resources), and secrets.tf (aws_secretsmanager_secret, aws_secretsmanager_secret_version). Input variables: project_name, environment, aws_region, container_image, container_port, container_cpu, container_memory, desired_count, private_subnet_ids, ecs_security_group_id, target_group_arn, http_listener_arn (for depends_on), log_group_name, log_group_arn, enable_container_insights, secrets. Outputs: cluster_name, service_name, task_definition_arn, secret_arn.",
+    "Create modules/monitoring/ directory with main.tf, variables.tf, outputs.tf. Move resources from cloudwatch.tf (aws_cloudwatch_log_group.ecs, all aws_cloudwatch_metric_alarm resources) and autoscaling.tf (aws_appautoscaling_target, aws_appautoscaling_policy resources). Input variables: project_name, environment, log_retention_days, cluster_name, service_name, target_group_arn_suffix, alb_arn_suffix, alarm_sns_topic_arn, min_capacity, max_capacity. Outputs: log_group_name, log_group_arn.",
+    "Update root main.tf to keep provider block and add module blocks calling each child module in dependency order: module.networking -> module.security -> module.alb -> module.ecs (depends on module.monitoring for log group) and module.monitoring. Note: monitoring module creates the log group that ECS needs, so monitoring must be called first or the log group must be passed into ECS. The dependency order should be: networking -> security -> alb -> monitoring -> ecs (since ECS task definition references the log group).",
+    "Update root variables.tf to keep all 18 variables unchanged (they are passed through to modules).",
+    "Update root outputs.tf to reference module outputs (e.g., module.networking.vpc_id, module.alb.alb_dns_name, module.ecs.cluster_name, etc.).",
+    "Delete the old flat files from root: vpc.tf, security_groups.tf, alb.tf, iam.tf, ecs.tf, autoscaling.tf, secrets.tf, cloudwatch.tf.",
+    "Update README.md to reflect the new modular structure, adding a directory tree showing the module layout.",
+    "Run terraform fmt -recursive to ensure consistent formatting across all new files.",
+    "Run terraform init -backend=false && terraform validate to confirm the modular configuration is syntactically valid.",
+    "Commit all changes on feat/ecs-api-container branch with message 'refactor: restructure Terraform into modular architecture'."
+  ],
+  "acceptance_criteria": [
+    "Directory structure exists: modules/networking/, modules/security/, modules/alb/, modules/ecs/, modules/monitoring/ each with main.tf, variables.tf, outputs.tf",
+    "Old flat files (vpc.tf, security_groups.tf, alb.tf, iam.tf, ecs.tf, autoscaling.tf, secrets.tf, cloudwatch.tf) are removed from root",
+    "Root main.tf contains provider config and module blocks",
+    "Root variables.tf retains all 18 original variables",
+    "Root outputs.tf references module outputs",
+    "terraform init -backend=false succeeds",
+    "terraform validate succeeds with no errors",
+    "terraform fmt -check -recursive reports no formatting issues",
+    "All original resources are present in the modules (no resources lost)",
+    "Changes are committed on feat/ecs-api-container branch"
+  ],
+  "verification": [
+    "Run: cd /projects/sandbox/ecs-terraform && terraform init -backend=false && terraform validate",
+    "Run: cd /projects/sandbox/ecs-terraform && terraform fmt -check -recursive",
+    "Verify modules exist: ls modules/networking modules/security modules/alb modules/ecs modules/monitoring",
+    "Verify old files removed: test ! -f vpc.tf && test ! -f security_groups.tf && test ! -f alb.tf && test ! -f iam.tf && test ! -f ecs.tf && test ! -f autoscaling.tf && test ! -f secrets.tf && test ! -f cloudwatch.tf"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

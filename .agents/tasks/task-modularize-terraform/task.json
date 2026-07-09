@@ -1,0 +1,7 @@
+{
+  "task_id": "task-modularize-terraform",
+  "task_description": "Refactor flat Terraform configuration into a modular structure with child modules for networking, security, ALB, ECS, and monitoring. The root module composes all child modules. Functionally equivalent to the original flat layout.",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001"],
+  "blocked_reason": null
+}

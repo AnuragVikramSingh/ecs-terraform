@@ -26,6 +26,48 @@ ECS Service (private subnets, Fargate)
 NAT Gateway --> Internet (for ECR pulls, external calls)
 ```
 
+## Module Structure
+
+The Terraform configuration is organized into reusable child modules:
+
+```
+.
+├── main.tf                  # Provider config and module composition
+├── variables.tf             # Root input variables
+├── outputs.tf               # Root outputs (referencing module outputs)
+├── terraform.tfvars.example # Example variable values
+├── README.md
+└── modules/
+    ├── networking/          # VPC, subnets, IGW, NAT, route tables, flow logs
+    │   ├── main.tf
+    │   ├── variables.tf
+    │   └── outputs.tf
+    ├── security/            # ALB and ECS security groups with rules
+    │   ├── main.tf
+    │   ├── variables.tf
+    │   └── outputs.tf
+    ├── alb/                 # Application Load Balancer, target group, listener
+    │   ├── main.tf
+    │   ├── variables.tf
+    │   └── outputs.tf
+    ├── ecs/                 # ECS cluster, task definition, service, IAM, secrets, log group
+    │   ├── main.tf
+    │   ├── variables.tf
+    │   └── outputs.tf
+    └── monitoring/          # CloudWatch metric alarms, auto-scaling policies
+        ├── main.tf
+        ├── variables.tf
+        └── outputs.tf
+```
+
+### Module Dependency Order
+
+1. **networking** - No dependencies
+2. **security** - Depends on networking (vpc_id)
+3. **alb** - Depends on networking (subnets) and security (ALB security group)
+4. **ecs** - Depends on networking (private subnets), security (ECS security group), and alb (target group, listener)
+5. **monitoring** - Depends on ecs (cluster/service names) and alb (ARN suffixes for alarms)
+
 ## Prerequisites
 
 - [Terraform](https://www.terraform.io/downloads) >= 1.5

@@ -1,13 +1,3 @@
-# CloudWatch Log Group for ECS Tasks
-resource "aws_cloudwatch_log_group" "ecs" {
-  name              = "/ecs/${var.project_name}-${var.environment}"
-  retention_in_days = var.log_retention_days
-
-  tags = {
-    Name = "${var.project_name}-${var.environment}-ecs-logs"
-  }
-}
-
 # CloudWatch Alarm - High CPU Utilization
 resource "aws_cloudwatch_metric_alarm" "cpu_high" {
   alarm_name          = "${var.project_name}-${var.environment}-cpu-high"
@@ -21,8 +11,8 @@ resource "aws_cloudwatch_metric_alarm" "cpu_high" {
   alarm_description   = "ECS service CPU utilization is above 85%"
 
   dimensions = {
-    ClusterName = aws_ecs_cluster.main.name
-    ServiceName = aws_ecs_service.main.name
+    ClusterName = var.cluster_name
+    ServiceName = var.service_name
   }
 
   alarm_actions = var.alarm_sns_topic_arn != null ? [var.alarm_sns_topic_arn] : []
@@ -46,8 +36,8 @@ resource "aws_cloudwatch_metric_alarm" "memory_high" {
   alarm_description   = "ECS service memory utilization is above 85%"
 
   dimensions = {
-    ClusterName = aws_ecs_cluster.main.name
-    ServiceName = aws_ecs_service.main.name
+    ClusterName = var.cluster_name
+    ServiceName = var.service_name
   }
 
   alarm_actions = var.alarm_sns_topic_arn != null ? [var.alarm_sns_topic_arn] : []
@@ -71,8 +61,8 @@ resource "aws_cloudwatch_metric_alarm" "unhealthy_hosts" {
   alarm_description   = "ALB target group has unhealthy hosts"
 
   dimensions = {
-    TargetGroup  = aws_lb_target_group.main.arn_suffix
-    LoadBalancer = aws_lb.main.arn_suffix
+    TargetGroup  = var.target_group_arn_suffix
+    LoadBalancer = var.alb_arn_suffix
   }
 
   alarm_actions = var.alarm_sns_topic_arn != null ? [var.alarm_sns_topic_arn] : []
@@ -80,5 +70,50 @@ resource "aws_cloudwatch_metric_alarm" "unhealthy_hosts" {
 
   tags = {
     Name = "${var.project_name}-${var.environment}-unhealthy-hosts-alarm"
+  }
+}
+
+# App Auto Scaling Target
+resource "aws_appautoscaling_target" "ecs" {
+  max_capacity       = var.max_capacity
+  min_capacity       = var.min_capacity
+  resource_id        = "service/${var.cluster_name}/${var.service_name}"
+  scalable_dimension = "ecs:service:DesiredCount"
+  service_namespace  = "ecs"
+}
+
+# CPU-based Auto Scaling Policy
+resource "aws_appautoscaling_policy" "cpu" {
+  name               = "${var.project_name}-${var.environment}-cpu-scaling"
+  policy_type        = "TargetTrackingScaling"
+  resource_id        = aws_appautoscaling_target.ecs.resource_id
+  scalable_dimension = aws_appautoscaling_target.ecs.scalable_dimension
+  service_namespace  = aws_appautoscaling_target.ecs.service_namespace
+
+  target_tracking_scaling_policy_configuration {
+    predefined_metric_specification {
+      predefined_metric_type = "ECSServiceAverageCPUUtilization"
+    }
+    target_value       = 70.0
+    scale_in_cooldown  = 300
+    scale_out_cooldown = 60
+  }
+}
+
+# Memory-based Auto Scaling Policy
+resource "aws_appautoscaling_policy" "memory" {
+  name               = "${var.project_name}-${var.environment}-memory-scaling"
+  policy_type        = "TargetTrackingScaling"
+  resource_id        = aws_appautoscaling_target.ecs.resource_id
+  scalable_dimension = aws_appautoscaling_target.ecs.scalable_dimension
+  service_namespace  = aws_appautoscaling_target.ecs.service_namespace
+
+  target_tracking_scaling_policy_configuration {
+    predefined_metric_specification {
+      predefined_metric_type = "ECSServiceAverageMemoryUtilization"
+    }
+    target_value       = 70.0
+    scale_in_cooldown  = 300
+    scale_out_cooldown = 60
   }
 }
