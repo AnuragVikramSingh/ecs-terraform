@@ -56,6 +56,9 @@ resource "aws_eip" "nat" {
 }
 
 # NAT Gateway
+# NOTE: A single NAT gateway is used as a cost-conscious default. This means all private
+# subnet egress routes through one AZ. For production workloads requiring high availability,
+# deploy one NAT gateway per AZ. See the README Customization section for guidance.
 resource "aws_nat_gateway" "main" {
   allocation_id = aws_eip.nat.id
   subnet_id     = aws_subnet.public[0].id
@@ -168,7 +171,7 @@ resource "aws_iam_role_policy" "flow_log" {
           "logs:DescribeLogStreams"
         ]
         Effect   = "Allow"
-        Resource = "*"
+        Resource = "${aws_cloudwatch_log_group.flow_log.arn}:*"
       }
     ]
   })

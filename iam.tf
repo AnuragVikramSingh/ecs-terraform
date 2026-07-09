@@ -37,9 +37,10 @@ resource "aws_iam_role_policy" "ecs_task_execution_secrets" {
         Action = [
           "secretsmanager:GetSecretValue"
         ]
-        Resource = [
-          aws_secretsmanager_secret.api_secrets.arn
-        ]
+        Resource = concat(
+          [aws_secretsmanager_secret.api_secrets.arn],
+          values(var.secrets)
+        )
       },
       {
         Effect = "Allow"

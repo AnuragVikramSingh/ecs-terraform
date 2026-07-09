@@ -6,7 +6,7 @@ resource "aws_lb" "main" {
   security_groups    = [aws_security_group.alb.id]
   subnets            = aws_subnet.public[*].id
 
-  enable_deletion_protection = false
+  enable_deletion_protection = local.enable_deletion_protection
 
   tags = {
     Name = "${var.project_name}-${var.environment}-alb"
@@ -38,8 +38,10 @@ resource "aws_lb_target_group" "main" {
 }
 
 # HTTP Listener - forwards to target group
-# For production, configure HTTPS listener with ACM certificate
-# and redirect HTTP to HTTPS
+# NOTE: This module serves HTTP only by default. For production deployments, add an HTTPS
+# listener with an ACM certificate and change this listener to redirect HTTP to HTTPS.
+# When HTTPS is configured, also re-enable the port 443 ingress rule in security_groups.tf.
+# See the README Customization section for an HTTPS listener example.
 resource "aws_lb_listener" "http" {
   load_balancer_arn = aws_lb.main.arn
   port              = 80

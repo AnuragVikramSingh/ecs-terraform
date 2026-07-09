@@ -27,6 +27,12 @@ health_check_path = "/health"
 enable_container_insights = true
 log_retention_days        = 30
 
+# Alarm notifications (optional - provide an SNS topic ARN to receive alarm notifications)
+# alarm_sns_topic_arn = "arn:aws:sns:us-east-1:123456789012:my-api-alerts"
+
+# ALB deletion protection (defaults to true for prod, false for dev/staging)
+# enable_deletion_protection = true
+
 # Secrets (map of environment variable names to Secrets Manager ARNs)
 secrets = {
   # "DATABASE_URL" = "arn:aws:secretsmanager:us-east-1:123456789012:secret:my-api/dev/db-url-AbCdEf"

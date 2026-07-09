@@ -95,6 +95,8 @@ terraform output alb_dns_name
 | `enable_container_insights` | Enable CloudWatch Container Insights | `bool` | `true` | No |
 | `log_retention_days` | Number of days to retain CloudWatch logs | `number` | `30` | No |
 | `secrets` | Map of secret names to Secrets Manager ARNs | `map(string)` | `{}` | No |
+| `alarm_sns_topic_arn` | SNS topic ARN for CloudWatch alarm notifications | `string` | `""` | No |
+| `enable_deletion_protection` | Enable ALB deletion protection (defaults to true for prod) | `bool` | `null` | No |
 | `tags` | Additional tags to apply to all resources | `map(string)` | `{}` | No |
 
 ## Outputs

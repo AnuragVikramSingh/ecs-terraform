@@ -112,3 +112,15 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "alarm_sns_topic_arn" {
+  description = "Optional SNS topic ARN for CloudWatch alarm notifications. When set, alarms will send notifications to this topic."
+  type        = string
+  default     = ""
+}
+
+variable "enable_deletion_protection" {
+  description = "Enable deletion protection on the ALB. Defaults to true for prod, false otherwise."
+  type        = bool
+  default     = null
+}

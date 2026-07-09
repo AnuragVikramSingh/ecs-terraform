@@ -19,15 +19,18 @@ resource "aws_security_group_rule" "alb_ingress_http" {
   description       = "Allow HTTP traffic from the internet"
 }
 
-resource "aws_security_group_rule" "alb_ingress_https" {
-  type              = "ingress"
-  from_port         = 443
-  to_port           = 443
-  protocol          = "tcp"
-  cidr_blocks       = ["0.0.0.0/0"]
-  security_group_id = aws_security_group.alb.id
-  description       = "Allow HTTPS traffic from the internet"
-}
+# NOTE: Re-add this HTTPS ingress rule when TLS is configured with an ACM certificate
+# and an HTTPS listener is added to the ALB. Without a corresponding listener, opening
+# port 443 causes connections to be silently dropped.
+# resource "aws_security_group_rule" "alb_ingress_https" {
+#   type              = "ingress"
+#   from_port         = 443
+#   to_port           = 443
+#   protocol          = "tcp"
+#   cidr_blocks       = ["0.0.0.0/0"]
+#   security_group_id = aws_security_group.alb.id
+#   description       = "Allow HTTPS traffic from the internet"
+# }
 
 resource "aws_security_group_rule" "alb_egress_ecs" {
   type                     = "egress"
